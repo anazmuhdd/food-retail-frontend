@@ -27,12 +27,22 @@ async function request(path, options = {}) {
     ...options.headers,
   };
 
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  } catch {
+    throw new Error('Unable to connect to server. Please check if the backend is running.');
+  }
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && token) {
+    clearAuth();
+    window.location.reload();
+    throw new Error('Session expired. Please log in again.');
+  }
   if (!res.ok) {
-    throw new Error(data.message || data.error || 'Request failed');
+    throw new Error(data.message || data.error || `Request failed (${res.status})`);
   }
   return data;
 }

@@ -156,7 +156,21 @@ export default function CustomerPortal({ user, onBalanceChange }) {
 
       {tab === 'menu' && (
         <>
-          <div className="card" style={{ marginBottom: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="hero-banner">
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.5rem' }}>Craving something delicious?</h2>
+              <p style={{ margin: '0.3rem 0 0', color: '#cbd5e1', fontSize: '0.9rem' }}>
+                Order fresh food with instant ₹ Wallet checkout &amp; live kitchen tracking.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <span className="badge badge-green" style={{ fontSize: '0.85rem', padding: '0.4rem 0.85rem' }}>
+                Wallet: ₹{wallet ? Number(wallet.balance).toFixed(2) : '...'}
+              </span>
+            </div>
+          </div>
+
+          <div className="card" style={{ marginBottom: '1.15rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
               {CATEGORIES.map((cat) => (
                 <button
@@ -171,7 +185,7 @@ export default function CustomerPortal({ user, onBalanceChange }) {
             <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
               <input
                 className="input"
-                placeholder="Search food items..."
+                placeholder="Search for dishes, snacks, beverages..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -179,34 +193,49 @@ export default function CustomerPortal({ user, onBalanceChange }) {
           </div>
 
           <div className="grid grid-3">
-            {menu.map((item) => (
-              <div key={item.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="food-img" />}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.6rem' }}>
-                    <strong>{item.name}</strong>
-                    <span className={badgeClass(item.availabilityBadge)}>{item.availabilityBadge}</span>
+            {menu.map((item) => {
+              const inCart = cart.find((c) => c.foodItemId === item.id);
+              return (
+                <div key={item.id} className="food-card">
+                  <div>
+                    {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="food-img" />}
+                    <div style={{ padding: '0.9rem 1rem 0.4rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                        <strong style={{ fontSize: '1.05rem' }}>{item.name}</strong>
+                        <span className={badgeClass(item.availabilityBadge)}>{item.availabilityBadge}</span>
+                      </div>
+                      <p style={{ color: 'var(--muted)', fontSize: '0.83rem', margin: '0.35rem 0 0.6rem', lineHeight: 1.4 }}>
+                        {item.description}
+                      </p>
+                    </div>
                   </div>
-                  <p style={{ color: 'var(--muted)', fontSize: '0.85rem', margin: '0.4rem 0' }}>{item.description}</p>
+                  <div style={{ padding: '0.4rem 1rem 1rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--muted)', marginBottom: '0.65rem' }}>
+                      <span>{item.category} • {item.prepTimeMinutes} mins</span>
+                      <span>{item.stockQuantity} left</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong style={{ fontSize: '1.1rem' }}>₹{Number(item.price).toFixed(2)}</strong>
+                      {inCart ? (
+                        <div className="swiggy-stepper">
+                          <button onClick={() => updateCartQty(item.id, -1)}>-</button>
+                          <span>{inCart.quantity}</span>
+                          <button onClick={() => updateCartQty(item.id, 1)} disabled={inCart.quantity >= item.stockQuantity}>+</button>
+                        </div>
+                      ) : (
+                        <button
+                          className="swiggy-add-btn"
+                          disabled={item.stockQuantity <= 0}
+                          onClick={() => addToCart(item)}
+                        >
+                          {item.stockQuantity <= 0 ? 'Sold Out' : 'ADD'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--muted)', marginBottom: '0.5rem' }}>
-                    <span>{item.category} • ~{item.prepTimeMinutes}m</span>
-                    <span>Stock: {item.stockQuantity}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong style={{ fontSize: '1.1rem' }}>₹{Number(item.price).toFixed(2)}</strong>
-                    <button
-                      className="btn btn-primary btn-sm"
-                      disabled={item.stockQuantity <= 0}
-                      onClick={() => addToCart(item)}
-                    >
-                      <Plus size={14} /> Add
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </>
       )}
